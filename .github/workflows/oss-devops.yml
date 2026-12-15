@@ -1,4 +1,4 @@
-﻿name: OSSD DevOps Pipeline (CI/CD)
+﻿name: OSSD DevOps Pipeline
 
 on:
   push:
@@ -14,21 +14,21 @@ jobs:
     env:
       APP_ENV: staging
     steps:
-      - name: 1. Checkout ma nguon cong khai
+      - name: Checkout ma nguon
         uses: actions/checkout@v4
 
-      - name: 2. Thiet lap moi truong Python
+      - name: Thiet lap Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
-      - name: 3. Nap & kiem tra bien moi truong (.env.example -> .env)
+      - name: Kiem tra bien moi truong & cau hinh staging
         run: |
           cp .env.example .env
-          echo "Dang chay kiem thu tren moi truong: $APP_ENV"
+          echo "Moi truong kiem thu: $APP_ENV"
           python -c "import json; cfg=json.load(open('config/environments.json')); assert 'staging' in cfg"
 
-      - name: 4. Chay kiem thu tu dong (Unit & Regression Tests)
+      - name: Chay Unit Test
         run: python -m unittest discover -s tests -v
 
   cd-release-deploy:
@@ -39,16 +39,16 @@ jobs:
     env:
       APP_ENV: production
     steps:
-      - name: Checkout ma nguon ban phat hanh
+      - name: Checkout ban phat hanh
         uses: actions/checkout@v4
 
-      - name: Dong goi phien ban on dinh & trien khai Production
+      - name: Dong goi & trien khai Production
         run: |
           mkdir -p dist
           tar -czf dist/release-${{ github.ref_name }}.tar.gz src config LICENSE README.md
-          echo "Da trien khai phien ban ${{ github.ref_name }} len moi truong $APP_ENV!"
+          echo "Da trien khai ${{ github.ref_name }} tren moi truong $APP_ENV"
 
-      - name:上传 Artifact phat hanh
+      - name: Tai len Artifact phat hanh
         uses: actions/upload-artifact@v4
         with:
           name: oss-release-package
