@@ -9,5 +9,12 @@ def load_env_config(env_name=None):
     return all_configs.get(target_env, all_configs["development"])
 
 def calculate_average(scores):
-    # Luu y: Chua xu ly danh sach rong (se de Kien phat hien o Buoc 8)
     return round(sum(scores) / len(scores), 2)
+
+def export_summary(student_name, scores):
+    cfg = load_env_config()
+    return {
+        "env": cfg["env"],
+        "student": student_name,
+        "average": calculate_average(scores)
+    }
