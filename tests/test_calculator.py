@@ -16,3 +16,7 @@ class TestCalculator(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class TestRegressionEmptyInput(unittest.TestCase):
+    def test_average_empty_list(self):
+        self.assertEqual(calculate_average([]), 0.0)
