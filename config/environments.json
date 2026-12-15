@@ -1,0 +1,20 @@
+﻿{
+  "development": {
+    "env": "development",
+    "port": 8080,
+    "logLevel": "DEBUG",
+    "strictValidation": false
+  },
+  "staging": {
+    "env": "staging",
+    "port": 8081,
+    "logLevel": "INFO",
+    "strictValidation": true
+  },
+  "production": {
+    "env": "production",
+    "port": 80,
+    "logLevel": "WARN",
+    "strictValidation": true
+  }
+}

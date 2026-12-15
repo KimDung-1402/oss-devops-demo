@@ -1,0 +1,55 @@
+﻿name: OSSD DevOps Pipeline (CI/CD)
+
+on:
+  push:
+    branches: [ main, develop ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ develop, main ]
+
+jobs:
+  ci-verify-and-test:
+    name: CI - Kiem tra moi truong & Unit Test
+    runs-on: ubuntu-latest
+    env:
+      APP_ENV: staging
+    steps:
+      - name: 1. Checkout ma nguon cong khai
+        uses: actions/checkout@v4
+
+      - name: 2. Thiet lap moi truong Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 3. Nap & kiem tra bien moi truong (.env.example -> .env)
+        run: |
+          cp .env.example .env
+          echo "Dang chay kiem thu tren moi truong: $APP_ENV"
+          python -c "import json; cfg=json.load(open('config/environments.json')); assert 'staging' in cfg"
+
+      - name: 4. Chay kiem thu tu dong (Unit & Regression Tests)
+        run: python -m unittest discover -s tests -v
+
+  cd-release-deploy:
+    name: CD - Dong goi & Trien khai Production
+    needs: ci-verify-and-test
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    env:
+      APP_ENV: production
+    steps:
+      - name: Checkout ma nguon ban phat hanh
+        uses: actions/checkout@v4
+
+      - name: Dong goi phien ban on dinh & trien khai Production
+        run: |
+          mkdir -p dist
+          tar -czf dist/release-${{ github.ref_name }}.tar.gz src config LICENSE README.md
+          echo "Da trien khai phien ban ${{ github.ref_name }} len moi truong $APP_ENV!"
+
+      - name:上传 Artifact phat hanh
+        uses: actions/upload-artifact@v4
+        with:
+          name: oss-release-package
+          path: dist/*.tar.gz
