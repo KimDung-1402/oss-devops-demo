@@ -1,4 +1,4 @@
-﻿{
+{
   "development": {
     "env": "development",
     "port": 8080,
